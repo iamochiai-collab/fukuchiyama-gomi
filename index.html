@@ -189,6 +189,19 @@ h2{font-size:1.15rem;margin:0 0 10px;padding-left:2px}
 .guide .g p{margin:0;font-size:.92rem}
 .guide .g small{color:var(--c);font-weight:700;font-size:.82rem}
 
+/* 通知 */
+.nt{padding:14px 16px;font-size:.95rem}
+.nt p{margin:0 0 10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.seg button{min-height:46px;border:2px solid var(--line);border-radius:var(--radius-s);background:var(--surface);cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--brand);font-weight:700;background:color-mix(in srgb,var(--brand) 14%,var(--surface))}
+.go{display:block;width:100%;border:0;border-radius:var(--radius-s);background:#276f49;color:#fff;text-align:center;text-decoration:none;font-weight:700;padding:14px;margin:4px 0 12px;cursor:pointer}
+.nt ol{margin:0 0 10px;padding-left:1.4em}
+.nt li+li{margin-top:4px}
+.nt small{display:block;color:var(--ink-2);text-align:left}
+.nt .list{margin-bottom:10px}
+.nt .lrow{color:var(--ink);text-decoration:none;justify-content:flex-start}
+
 /* カレンダー */
 .cal{padding:14px 12px 12px}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -269,6 +282,21 @@ footer p{margin:0 0 6px}
       <ul class="next panel" id="nextList"></ul>
     </section>
 
+    <section id="notify" aria-labelledby="notify-h">
+      <h2 id="notify-h">通知を受けとる</h2>
+      <div class="panel nt">
+        <p>スマホのカレンダーに収集日を入れると、時間になったら通知が届きます。</p>
+        <div class="seg" role="group" aria-label="通知の時間">
+          <button type="button" data-when="yoru">前の日の夜8時</button>
+          <button type="button" data-when="asa">その日の朝7時</button>
+        </div>
+        <div class="seg" role="group" aria-label="スマホの種類">
+          <button type="button" data-os="ios">iPhone</button>
+          <button type="button" data-os="android">Android</button>
+        </div>
+        <div id="ntBody"></div>
+      </div>
+    </section>
 
     <section id="calendar" aria-labelledby="cal-h">
       <h2 id="cal-h">カレンダー</h2>
@@ -914,6 +942,71 @@ document.getElementById("calGrid").addEventListener("click", e => {
   b.classList.add("sel");
   renderDayDetail();
 });
+
+/* ============================================================
+   通知（スマホのカレンダーに入れる）
+   iPhone  … calendar/*.ics（tools/make-ics.mjs で作る）
+   Android … Googleカレンダーのくり返し予定を開くリンク
+   ============================================================ */
+const nt = { when:"yoru", os: /Android/i.test(navigator.userAgent) ? "android" : "ios" };
+const RD = ["SU","MO","TU","WE","TH","FR","SA"];
+function gcalLink(k, eve){
+  const c = COL[k];
+  // くり返し予定では「休みの日」を抜けないので、近い休みが終わってから始める
+  const tomorrow = addDays(new Date(),1);
+  let from = tomorrow;
+  Object.keys(EXCEPTIONS).forEach(x => { const [y,m,d]=x.split("-").map(Number); const e=new Date(y,m-1,d); if(e>=from && daysBetween(tomorrow,e)<30) from = addDays(e,1); });
+  const first = nextDate(k, eve ? addDays(from,1) : from);
+  if(!first || ymd(first)>FY_END) return null;
+  const at = eve ? addDays(first,-1) : first;
+  const day = ymd(at).replace(/-/g,""), h = eve ? "20" : "07";
+  const by = c.dow.map(n => RD[(n+(eve?6:0))%7]);
+  let rule;
+  if(!c.nth) rule = `FREQ=WEEKLY;BYDAY=${by.join(",")}`;
+  else if(!eve) rule = `FREQ=MONTHLY;BYDAY=${c.nth.map(n=>n+by[0]).join(",")}`;
+  else { // 第n○曜の「前の日」：日付の範囲で指定（1日の前の日は前の月の末日）
+    const md = c.nth.flatMap(n => Array.from({length:7},(_,i)=>(n-1)*7+i)).map(x => x===0 ? -1 : x);
+    rule = `FREQ=MONTHLY;BYDAY=${by[0]};BYMONTHDAY=${md.join(",")}`;
+  }
+  const [ey,em,ed] = FY_END.split("-").map(Number);
+  rule += `;UNTIL=${ymd(new Date(ey,em-1,ed-(eve?1:0))).replace(/-/g,"")}T145959Z`;
+  const p = new URLSearchParams({ action:"TEMPLATE", text:`${eve?"あした":"きょう"}は ${c.name}`, dates:`${day}T${h}0000/${day}T${h}1500`,
+    ctz:"Asia/Tokyo", details:`${c.also}（朝8時30分までに）`, recur:`RRULE:${rule}` });
+  return { url:`https://calendar.google.com/calendar/render?${p}`, first:at };
+}
+function renderNotify(){
+  document.querySelectorAll("#notify [data-when]").forEach(b => b.setAttribute("aria-pressed", b.dataset.when===nt.when));
+  document.querySelectorAll("#notify [data-os]").forEach(b => b.setAttribute("aria-pressed", b.dataset.os===nt.os));
+  const box = document.getElementById("ntBody");
+  const end = "2027年3月までの予定が入ります。";
+  if(ymd(new Date())>FY_END){ box.innerHTML = "<p>新しい年度の日程に更新するまでお待ちください。</p>"; return; }
+  if(nt.os==="ios"){
+    const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+    box.innerHTML = standalone
+      ? `<p>ホーム画面のアプリからは追加できません。下のボタンでアドレスをコピーして、<b>Safari</b>で開いてください。</p>
+         <button type="button" class="go" id="ntCopy">アドレスをコピー</button>`
+      : `<a class="go" href="calendar/gomi-${nt.when}.ics">カレンダーに追加する</a>
+         <ol><li>Safariで上のボタンを押す</li><li>「すべて追加」を押す</li><li>入れるカレンダーを選ぶ</li></ol>
+         <small>${end}夜と朝の両方を入れることもできます。同じものを2回押すと、予定が二重になることがあります。</small>`;
+  } else {
+    const rows = ORDER.map(k => ({k, g:gcalLink(k, nt.when==="yoru")})).filter(x=>x.g);
+    box.innerHTML = `<p>ほしいごみを1つずつ押して、Googleカレンダーで「保存」してください。</p>
+      <div class="list">${rows.map(({k,g}) => `<a class="lrow" href="${escapeHTML(g.url)}" target="_blank" rel="noopener">${stamp(k)}<span>${COL[k].name}<small>${fmt(g.first)}から</small></span></a>`).join("")}</div>
+      <small>${end}通知が何分前に出るかは、Googleカレンダーの設定で変わります（ふつうは30分前）。</small>`;
+  }
+}
+document.getElementById("notify").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.when) nt.when = b.dataset.when;
+  else if(b.dataset.os) nt.os = b.dataset.os;
+  else if(b.id==="ntCopy"){
+    const url = location.origin + location.pathname;
+    try{ await navigator.clipboard.writeText(url); b.textContent = "コピーしました"; }catch(_){ b.textContent = url; }
+    return;
+  }
+  renderNotify();
+});
+renderNotify();
 
 /* アプリを開いたまま日付・時刻が変わっても表示を更新 */
 let lastDay = ymd(new Date());

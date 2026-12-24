@@ -1,6 +1,6 @@
 // オフラインでも開けるようにするための Service Worker
 // ページを更新したら VERSION を変えると、古いキャッシュが入れ替わります。
-const VERSION = "gomi-v4-2026-10";
+const VERSION = "gomi-v5-2026-12";
 const CORE = [
   "./",
   "./index.html",
@@ -30,6 +30,9 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   const isFont = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (url.origin !== location.origin && !isFont) return;
+
+  // カレンダーのファイルは保存せず、いつも最新をそのまま渡す
+  if (url.pathname.endsWith(".ics")) return;
 
   // ページ本体はネット優先（最新を取りにいき、つながらなければ保存分）
   if (req.mode === "navigate") {
