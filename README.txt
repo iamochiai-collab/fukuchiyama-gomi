@@ -28,3 +28,5 @@
 元資料
 - 福知山市「令和8年度 家庭ごみの収集日程表」https://www.city.fukuchiyama.lg.jp/site/shinsei1/83851.html
 - 福知山市「家庭ごみの正しい分け方・出し方」https://www.city.fukuchiyama.lg.jp/site/shinsei1/12590.html
+- 福知山市オープンデータ「家庭ごみの出し方」(CC BY 4.0) https://data.bodik.jp/dataset/d11593e3-853a-443d-bad4-0c00fcb92c49
+  ※古いデータなので、2026年4月からの電池のルールは市のお知らせのほうを優先している
