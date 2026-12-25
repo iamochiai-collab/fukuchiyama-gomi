@@ -1,6 +1,6 @@
 // オフラインでも開けるようにするための Service Worker
 // ページを更新したら VERSION を変えると、古いキャッシュが入れ替わります。
-const VERSION = "gomi-v6-2026-12";
+const VERSION = "gomi-v7-2026-12";
 const CORE = [
   "./",
   "./index.html",

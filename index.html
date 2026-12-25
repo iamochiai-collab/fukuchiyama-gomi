@@ -62,7 +62,7 @@ html{scroll-behavior:smooth;scroll-padding-top:12px}
 body{
   margin:0;background:var(--paper);color:var(--ink);
   font-family:"BIZ UDPGothic",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Yu Gothic",sans-serif;
-  font-size:16px;line-height:1.7;
+  font-size:1rem;line-height:1.7;
   -webkit-text-size-adjust:100%;
 }
 button,input{font:inherit;color:inherit}
@@ -72,9 +72,12 @@ a{color:var(--brand)}
 @media (min-width:760px){.wrap{padding-bottom:48px}}
 
 /* ヘッダー */
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 2px 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 2px 14px}
 .top h1{margin:0;font-size:1.05rem;font-weight:700}
-.top h1 span{color:var(--ink-2);font-weight:400;margin-left:.4em}
+.top h1{line-height:1.4}
+.top h1 span{white-space:nowrap;display:inline-block;color:var(--ink-2);font-weight:400;margin-left:.4em}
+.big{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;min-height:40px;font-size:.88rem;cursor:pointer;white-space:nowrap}
+html.bigtext{font-size:120%}
 .top time{color:var(--ink-2);font-size:.9rem;white-space:nowrap}
 
 /* 判子（スタンプ） */
@@ -94,25 +97,33 @@ a{color:var(--brand)}
 [data-k=pet]{--c:var(--c-pet)}
 [data-k=park],[data-k=kaden],[data-k=pc],[data-k=sodai],[data-k=ret]{--c:var(--c-out)}
 
-/* いちばん上：今日・明日 */
-.hero{
-  background:var(--surface);border-radius:var(--radius-l);
-  border:1px solid var(--line);overflow:hidden;
-}
-.hero-main{display:flex;gap:18px;align-items:center;padding:22px 20px 20px;border-top:8px solid var(--c, var(--c-none))}
-.hero-main .stamp{font-size:2.6rem}
-.hero-when{margin:0;color:var(--ink-2);font-size:.95rem}
-.hero-what{margin:2px 0 4px;font-size:1.75rem;line-height:1.3;font-weight:700;letter-spacing:.01em}
-.hero-also{margin:0;font-size:.95rem}
-.hero-note{margin:8px 0 0;font-size:.88rem;color:var(--ink-2)}
-.hero-sub{display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--line);font-size:.95rem;background:color-mix(in srgb,var(--surface) 92%,var(--ink))}
-.hero-sub .stamp{font-size:.8rem}
-.hero-sub .done{color:var(--ink-2)}
-@media (max-width:420px){
-  .hero-main{gap:14px;padding:18px 16px}
-  .hero-main .stamp{font-size:2.1rem}
-  .hero-what{font-size:1.45rem}
-}
+/* いちばん上：看板（その日のごみの色になる） */
+.hero{--g:#33454f;background:var(--g);color:#fff;border-radius:24px;padding:20px 18px 14px}
+.hero[data-k=burn]{--g:#a3131f}
+.hero[data-k=non]{--g:#1d4f9c}
+.hero[data-k=plastic]{--g:#176b3a}
+.hero[data-k=pet]{--g:#a02a60}
+.hero[data-k=bottle]{--g:#7a4700}
+.hero[data-k=can]{--g:#5b36a3}
+.hero-main{display:flex;gap:16px;align-items:center;min-height:7.6rem}
+.sign{flex:none;display:grid;place-items:center;width:5.4rem;height:5.4rem;border-radius:50%;background:#fff;color:var(--g);font-size:2.9rem;font-weight:700;line-height:1}
+.hero-when{margin:0;font-size:1rem}
+.hero-when b{font-size:1.25rem;color:#ffe08a;margin-right:.3em}
+.nb{display:inline-block}
+.hero-also{text-wrap:balance}
+.hero-what{margin:0 0 2px;font-size:1.75rem;line-height:1.3;font-weight:700}
+.hero-also{margin:0;font-size:.95rem;line-height:1.5}
+.hero-note{margin:4px 0 0;font-size:.95rem;font-weight:700}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.28)}
+.wd{border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border-radius:12px;cursor:pointer;font-size:.85rem;line-height:1.2}
+.wd i{font-style:normal;display:grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:50%;background:rgba(255,255,255,.18);font-size:1rem;font-weight:700}
+.wd.none i{background:none}
+.wd.none i::before{content:"";width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5)}
+.wd.past{opacity:.7}
+.wd[aria-pressed=true]{background:rgba(0,0,0,.22);font-weight:700}
+.wd[aria-pressed=true]:not(.none) i{background:#fff;color:var(--g)}
+.hero :focus-visible{outline-color:#fff}
+@media (max-width:380px){.sign{width:4.4rem;height:4.4rem;font-size:2.3rem}.hero-what{font-size:1.45rem}.hero-main{gap:12px}}
 
 /* セクション */
 section{margin-top:28px}
@@ -189,6 +200,14 @@ h2{font-size:1.15rem;margin:0 0 10px;padding-left:2px}
 .guide .g .stamp{font-size:.8rem;margin-top:2px}
 .guide .g p{margin:0;font-size:.92rem}
 .guide .g small{color:var(--c);font-weight:700;font-size:.82rem}
+
+/* たたむ見出し */
+.fold summary{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;cursor:pointer;list-style:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--ink-2);border-bottom:2.5px solid var(--ink-2);transform:rotate(45deg) translate(-3px,-3px);transition:transform .15s}
+.fold[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
+.fold summary h2{margin:0;padding:0;font-size:1.05rem}
+.fold+.fold,.fold .nt,.fold .notes{padding-top:2px}
 
 /* 通知 */
 .nt{padding:14px 16px;font-size:.95rem}
@@ -271,11 +290,11 @@ footer p{margin:0 0 6px}
 <div class="wrap">
   <header class="top" id="top">
     <h1>ごみナビ<span>昭和地区2</span></h1>
-    <time id="now"></time>
+    <button type="button" class="big" id="bigBtn" aria-pressed="false">文字を大きく</button>
   </header>
 
   <main>
-    <div id="hero" class="hero" aria-live="polite"></div>
+    <div id="hero" class="hero"></div>
     <div id="fyNotice" class="notice" hidden></div>
 
     <section id="next" aria-labelledby="next-h">
@@ -284,8 +303,9 @@ footer p{margin:0 0 6px}
     </section>
 
     <section id="notify" aria-labelledby="notify-h">
-      <h2 id="notify-h">通知を受けとる</h2>
-      <div class="panel nt">
+      <details class="panel fold">
+      <summary><h2 id="notify-h">通知を受けとる</h2></summary>
+      <div class="nt">
         <p>スマホのカレンダーに収集日を入れると、時間になったら通知が届きます。</p>
         <div class="seg" role="group" aria-label="通知の時間">
           <button type="button" data-when="yoru">前の日の夜8時</button>
@@ -297,6 +317,7 @@ footer p{margin:0 0 6px}
         </div>
         <div id="ntBody"></div>
       </div>
+      </details>
     </section>
 
     <section id="calendar" aria-labelledby="cal-h">
@@ -317,8 +338,9 @@ footer p{margin:0 0 6px}
     </section>
 
     <section aria-labelledby="notes-h">
-      <h2 id="notes-h">出すときの注意</h2>
-      <div class="panel notes">
+      <details class="panel fold">
+      <summary><h2 id="notes-h">出すときの注意</h2></summary>
+      <div class="notes">
         <ul>
           <li>決められたごみステーションに、<strong>収集日の朝8時30分まで</strong>に出してください。</li>
           <li>新聞・雑誌・ダンボール・衣類は、燃やすごみの日に<strong>指定袋に入れず</strong>ひもでしばって出します。</li>
@@ -327,6 +349,7 @@ footer p{margin:0 0 6px}
           <li>年末年始の収集は、11月ごろ自治会からお知らせがあります。</li>
         </ul>
       </div>
+      </details>
     </section>
 
     <section id="search" aria-labelledby="search-h">
@@ -654,52 +677,55 @@ const stamp = (k, extra="") => `<span class="stamp ${extra}" data-k="${k}" aria-
    いちばん上：今日 / 明日
    朝8:30までは「今日」、それ以降は「明日」を大きく出す
    ============================================================ */
+/* 「・」のところで折り返す */
+const wrapName = t => t.split("・").map((x,i,a) => `<span class="nb">${x}${i<a.length-1 ? "・" : ""}</span>`).join("");
+let heroPick = null; // 週の帯でえらんだ日（なければ自動）
 function renderHero(now){
   const today = startOfDay(now);
-  const tomorrow = addDays(today,1);
-  const beforeCutoff = now.getHours()*60+now.getMinutes() < CUTOFF.h*60+CUTOFF.m;
-  const mainDay = beforeCutoff ? today : tomorrow;
-  const subDay  = beforeCutoff ? tomorrow : today;
-  const mainLabel = beforeCutoff ? "今日" : "明日";
-  const subLabel  = beforeCutoff ? "明日" : "今日";
-
-  const mi = dayInfo(mainDay);
-  const mk = mi.ex ? null : mi.keys[0];
-  let main;
-  if(mk){
-    const c = COL[mk];
-    main = `<div class="hero-main" data-k="${mk}">
-      ${stamp(mk)}
-      <div>
-        <p class="hero-when">${mainLabel} ${fmt(mainDay)}</p>
-        <p class="hero-what">${c.name}</p>
-        <p class="hero-also">${c.also}</p>
-        <p class="hero-note">${beforeCutoff ? "けさ8時30分までに" : "明日の朝8時30分までに"}</p>
-      </div></div>`;
+  const before = now.getHours()*60+now.getMinutes() < CUTOFF.h*60+CUTOFF.m;
+  const auto = before ? today : addDays(today,1);
+  const pick = heroPick ? new Date(heroPick) : auto;
+  const info = dayInfo(pick), k = info.keys[0], c = k && COL[k];
+  const n = daysBetween(today, pick);
+  const word = n===0 ? "今日" : n===1 ? "明日" : n===2 ? "あさって" : `${n}日後`;
+  const closed = n===0 && !before;
+  let sign, what, also, note = "";
+  if(c && !info.ex){
+    sign = c.mark; what = c.name.replace("プラスチック","プラ"); also = c.also;
+    note = closed ? "8時30分で終了しました" : "朝8時30分までに";
   } else {
-    const nxt = ORDER.map(k => ({k, d: nextDate(k, addDays(mainDay,1))})).filter(x=>x.d).sort((a,b)=>a.d-b.d)[0];
-    const reason = mi.ex ? mi.ex.note : "収集はありません";
-    main = `<div class="hero-main">
-      ${stamp("none","off")}
-      <div>
-        <p class="hero-when">${mainLabel} ${fmt(mainDay)}</p>
-        <p class="hero-what">${mi.ex && mi.ex.type==="check" ? "収集は要確認" : "ごみ出しはお休み"}</p>
-        <p class="hero-also">${reason}</p>
-        ${nxt ? `<p class="hero-note">次は ${fmt(nxt.d)}：${COL[nxt.k].name}</p>` : ""}
-      </div></div>`;
+    const check = info.ex && info.ex.type==="check";
+    const nxt = ORDER.map(x => ({k:x, d:nextDate(x, addDays(pick,1))})).filter(x=>x.d).sort((a,b)=>a.d-b.d)[0];
+    sign = check ? "？" : "休"; what = check ? "要確認" : "収集なし";
+    also = info.ex ? (check ? `${c.name}の日です。` : "") + info.ex.note : "ごみ出しはお休みです";
+    note = nxt ? `次は ${fmt(nxt.d)} ${COL[nxt.k].name}` : "";
   }
-
-  const si = dayInfo(subDay);
-  const sk = si.ex ? null : si.keys[0];
-  let sub;
-  if(sk){
-    const done = !beforeCutoff;
-    sub = `<div class="hero-sub">${stamp(sk)}<span><b>${subLabel}</b> ${fmt(subDay)}　${COL[sk].name}${done ? ' <span class="done">（8時30分で終了）</span>' : ""}</span></div>`;
-  } else {
-    sub = `<div class="hero-sub">${stamp("none","off")}<span><b>${subLabel}</b> ${fmt(subDay)}　${si.ex ? si.ex.note : "収集なし"}</span></div>`;
-  }
-  document.getElementById("hero").innerHTML = main + sub;
+  const week = Array.from({length:7}, (_,i) => {
+    const d = addDays(today,i), x = dayInfo(d), kk = x.keys[0], off = x.ex && x.ex.type==="off";
+    return `<button type="button" class="wd ${kk ? "" : "none"} ${i===0 && !before ? "past" : ""}" data-day="${+d}" aria-pressed="${+d===+pick}" aria-label="${fmt(d)} ${kk ? (off ? "収集なし" : COL[kk].name) : "収集なし"}"><span>${i===0 ? "今日" : DOW[d.getDay()]}</span><i>${kk ? (off ? "休" : COL[kk].mark) : ""}</i></button>`;
+  }).join("");
+  const hero = document.getElementById("hero");
+  if(c && !info.ex) hero.dataset.k = k; else delete hero.dataset.k;
+  hero.innerHTML = `<div class="hero-main" aria-live="polite"><span class="sign" aria-hidden="true">${sign}</span><div>
+      <p class="hero-when"><b>${word}</b>${fmt(pick)}</p>
+      <p class="hero-what">${wrapName(what)}</p>
+      <p class="hero-also">${also}</p>
+      ${note ? `<p class="hero-note">${note}</p>` : ""}
+    </div></div>
+    <div class="week" role="group" aria-label="これから7日間">${week}</div>`;
 }
+document.getElementById("hero").addEventListener("click", e => {
+  const b = e.target.closest("[data-day]"); if(!b) return;
+  heroPick = +b.dataset.day; renderHero(new Date());
+  document.querySelector(`#hero [data-day="${heroPick}"]`).focus({preventScroll:true});
+});
+/* 文字の大きさ（この端末だけに覚える） */
+(() => {
+  const b = document.getElementById("bigBtn"), set = on => { document.documentElement.classList.toggle("bigtext", on); b.setAttribute("aria-pressed", on); b.textContent = on ? "文字を小さく" : "文字を大きく"; };
+  let on = false; try{ on = localStorage.getItem("bigtext")==="1"; }catch(_){}
+  set(on);
+  b.addEventListener("click", () => { on = !on; set(on); try{ localStorage.setItem("bigtext", on ? "1" : "0"); }catch(_){} });
+})();
 
 /* ============================================================
    次の収集日（区分ごと、近い順）
@@ -717,7 +743,7 @@ function renderNext(now){
     return `<li><details data-k="${k}" ${openKeys.has(k) ? "open" : ""}>
       <summary>
         ${stamp(k)}
-        <span class="name">${c.name}<span class="rule">${c.rule}</span></span>
+        <span class="name">${wrapName(c.name)}<span class="rule">${c.rule}</span></span>
         <span class="when">${d ? `<b class="${n<=1 ? "soon" : ""}">${relLabel(d,today)}</b><small>${fmt(d)}</small>` : "<small>日程表を確認</small>"}</span>
       </summary>
       <div class="body"><p>${c.examples}</p><p>${c.tip}</p></div>
@@ -968,7 +994,7 @@ function renderNotice(now){
   if(ymd(now) > FY_END){
     el.hidden = false;
     el.innerHTML = `このアプリの日程は令和8年度（2027年3月まで）のものです。新しい年度の日程表で曜日が変わっていないか確認してください。`;
-  } else if(now.getMonth()===11 || (now.getMonth()===0 && now.getDate()<=5)){
+  } else if(now.getMonth()===11 || (now.getMonth()===0 && now.getDate()<=1)){
     el.hidden = false;
     el.innerHTML = `年末年始は収集日が変わります。12月30日・31日は収集なし。くわしくは自治会からのお知らせを確認してください。`;
   } else {
@@ -981,7 +1007,6 @@ function renderNotice(now){
    ============================================================ */
 function renderAll(){
   const now = new Date();
-  document.getElementById("now").textContent = fmt(now);
   renderHero(now);
   renderNotice(now);
   renderNext(now);
@@ -1088,10 +1113,10 @@ renderNotify();
 let lastDay = ymd(new Date());
 function refresh(){
   const now = new Date();
-  if(ymd(now) !== lastDay){ lastDay = ymd(now); selected = startOfDay(now); renderAll(); return; }
+  if(ymd(now) !== lastDay){ lastDay = ymd(now); heroPick = null; selected = startOfDay(now); renderAll(); return; }
   renderHero(now); renderNext(now);
 }
-document.addEventListener("visibilitychange", () => { if(!document.hidden) refresh(); });
+document.addEventListener("visibilitychange", () => { if(!document.hidden){ heroPick = null; refresh(); } });
 setInterval(refresh, 60*1000);
 
 renderLegend();
