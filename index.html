@@ -732,7 +732,7 @@ function norm(t){
   return (t||"").normalize("NFKC").toLowerCase()
     .replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0)-0x60)) // カタカナ→ひらがな
     .replace(/[\s・･、。,.()（）「」〜~-]/g,"")
-    .replace(/瓶/g,"びん");
+    .replace(/瓶/g,"びん").replace(/(.)類$/,"$1");
 }
 function bigrams(s){ const b=new Set(); for(let i=0;i<s.length-1;i++) b.add(s.slice(i,i+2)); return b; }
 function dice(a,b){
@@ -764,7 +764,7 @@ function search(q){
         // 入力の終わりがキーワード（例：「じゃがりこの箱」→「箱」。「アイロン台」で「アイロン」は出さない）
         if(qn.endsWith(k) && (k.length>=2 || /[\u4e00-\u9fff]/.test(k))) s = Math.max(s, 300 + k.length*10);
         // 打ちまちがい・言い方のゆれ（例：「ペトボトル」）
-        if(qn.length>=3 && !qn.startsWith(k)){ const d = dice(qn,k); if(d>=0.5) s = Math.max(s, Math.round(200 + d*300*Math.sqrt(Math.min(qn.length,k.length)/Math.max(qn.length,k.length)))); }
+        if(qn.length>=3 && qn.at(-1)===k.at(-1)){ const d = dice(qn,k); if(d>=0.5) s = Math.max(s, Math.round(200 + d*300*Math.sqrt(Math.min(qn.length,k.length)/Math.max(qn.length,k.length)))); }
       }
     }
     if(s>0) out.push({it,s});
